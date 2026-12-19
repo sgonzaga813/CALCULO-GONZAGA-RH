@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cálculos RH | Gonzaga RH</title>
+<meta name="claude:search" content="Calculadora de RH da Gonzaga RH, em português com quatro módulos: rescisão de contrato, 13º salário, horas extras e reajuste salarial. Preencha salário, datas, horas extras e faltas para obter proventos, descontos de INSS e IRRF e o valor líquido. Parecida com uma planilha de departamento pessoal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1c2430;--mu:#657083;--bd:#dde2ea;--pr:#0b5cad;--ok:#17803d;--no:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b222b;--tx:#e8edf3;--mu:#97a3b4;--bd:#2d3744;--pr:#5aa3f0;--ok:#4cc27a;--no:#f08a80}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1b222b;--tx:#e8edf3;--mu:#97a3b4;--bd:#2d3744;--pr:#5aa3f0;--ok:#4cc27a;--no:#f08a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif}
+header{padding:16px;font-size:20px;font-weight:700}main{max-width:900px;margin:auto;padding:0 12px 40px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font-weight:600;cursor:pointer}
+nav button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+section{display:none;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}section.on{display:block}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:3px}
+input,select{padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font-size:15px;width:100%}
+h3{margin:14px 0 8px;font-size:14px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.btn{margin-top:14px;padding:11px 18px;background:var(--pr);color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer;font-size:15px}
+.res{margin-top:14px;overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left}
+td.v{text-align:right;white-space:nowrap}.p{color:var(--ok)}.d{color:var(--no)}tr.t td{font-weight:700;font-size:17px;border-top:2px solid var(--tx)}
+.nt{font-size:12px;color:var(--mu);margin-top:10px}
+</style>
+<script>
+/* Download fora do Claude: salva o arquivo pelo navegador */
+if(typeof window.claude==='undefined'){window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}}:null}}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{--g1:#0a2540;--g2:#0b5cad;--au:#e3a712;--sh:0 4px 16px rgba(10,37,64,.10)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sh:0 4px 16px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--sh:0 4px 16px rgba(0,0,0,.4)}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header.hd{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;padding:24px 16px 30px;border-radius:0 0 22px 22px;margin-bottom:-14px;box-shadow:var(--sh);border-bottom:4px solid var(--au)}
+.hd .in{max-width:900px;margin:auto;display:flex;align-items:center;gap:14px}
+.hd .lg{width:56px;height:56px;flex:none;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hd h1{margin:0;font-size:24px;letter-spacing:.01em;line-height:1.1}
+.hd p{margin:4px 0 0;font-size:12px;opacity:.9;letter-spacing:.08em;text-transform:uppercase}
+.hd p b{color:var(--au)}
+main{position:relative}
+nav button{border-radius:999px;transition:.15s;box-shadow:var(--sh)}
+nav button:hover{transform:translateY(-1px);border-color:var(--pr)}
+nav button.on{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent}
+section{border-radius:16px;box-shadow:var(--sh);padding:18px}
+input:focus,select:focus{outline:2px solid var(--pr);outline-offset:1px}
+h3{border-left:4px solid var(--au);padding-left:8px}
+.btn{border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:var(--sh);transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+th{background:var(--bg)}
+footer.ft{max-width:900px;margin:8px auto 28px;padding:14px 12px;text-align:center;font-size:12px;color:var(--mu);border-top:1px solid var(--bd)}
+footer.ft b{color:var(--tx)} footer.ft span{color:var(--au);font-weight:700}
+@media print{body.pt footer{display:none!important}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="in"><div class="lg"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#0b5cad" stroke-width="4"/><path d="M20 20h9a9 9 0 1 1-2.6-6.4" fill="none" stroke="#0a2540" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="9" r="3.5" fill="#e3a712"/></svg></div><div><h1>Cálculos RH</h1><p>Desenvolvido por <b>Gonzaga RH</b></p></div></div></header>
+<main>
+<nav id="nav"><button data-t="resc" class="on">Rescisão</button><button data-t="d13">13º Salário</button><button data-t="he">Hora Extra</button><button data-t="rea">Aumento / Dissídio</button><button data-t="pe">Periculosidade 30%</button><button data-t="pl">Planilha</button></nav>
+
+<section id="resc" class="on">
+<div class="g">
+<label>Salário base (R$)<input id="r_sal" type="number" step="0.01"></label>
+<label>Admissão<input id="r_adm" type="date"></label>
+<label>Demissão<input id="r_dem" type="date"></label>
+<label>Tipo<select id="r_tipo"><option value="sj">Sem justa causa</option><option value="pd">Pedido de demissão</option><option value="jc">Justa causa</option><option value="ac">Acordo (art. 484-A)</option><option value="tc">Término de contrato</option></select></label>
+<label>Aviso prévio<select id="r_av"><option value="ind">Indenizado</option><option value="trab">Trabalhado</option><option value="desc">Não cumprido (descontar)</option><option value="nao">Não se aplica</option></select></label>
+<label>Períodos de férias vencidas<select id="r_fv"><option>0</option><option>1</option><option>2</option></select></label>
+<label>Dependentes (IRRF)<input id="r_dep" type="number" value="0"></label>
+<label>Divisor hora (220)<input id="r_div" type="number" value="220"></label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input id="r_per" type="checkbox" style="width:auto"> Periculosidade 30%</label>
+</div>
+<h3>Lançamentos do mês</h3>
+<div class="g">
+<label>Horas extras 1 (horas)<input id="r_h1" type="number" step="0.01" value="0"></label>
+<label>% HE 1<input id="r_p1" type="number" value="60"></label>
+<label>Horas extras 2 (horas)<input id="r_h2" type="number" step="0.01" value="0"></label>
+<label>% HE 2<input id="r_p2" type="number" value="100"></label>
+<label>Faltas (dias)<input id="r_fa" type="number" step="0.5" value="0"></label>
+<label>Atrasos (horas)<input id="r_at" type="number" step="0.01" value="0"></label>
+<label>Outros proventos (R$)<input id="r_op" type="number" step="0.01" value="0"></label>
+<label>Outros descontos (R$)<input id="r_od" type="number" step="0.01" value="0"></label>
+<label>Adiantamento salarial (R$)<input id="r_adv" type="number" step="0.01" value="0"></label>
+<label>Ticket refeição (R$)<input id="r_tk" type="number" step="0.01" value="0"></label>
+<label>Saldo FGTS p/ multa (R$, vazio = estimar)<input id="r_fg" type="number" step="0.01"></label>
+</div>
+<h3>Dados do TRCT</h3>
+<div class="g">
+<label>Empregador (razão social)<input id="t_emp" type="text" value="UTE - SPE - Azulão"></label>
+<label>CNPJ<input id="t_cnpj" type="text" value="44.987.240/0001-05"></label>
+<label>Endereço do empregador<input id="t_end" type="text" value="RUA RAM MARGEM ESQUERDA DO ACESSO A SILVES, SN, KM 03"></label>
+<label>Nome do trabalhador<input id="t_nome" type="text"></label>
+<label>CPF<input id="t_cpf" type="text"></label>
+<label>Matrícula<input id="t_mat" type="text"></label>
+<label>Função<input id="t_fun" type="text"></label>
+<label>Cidade<input id="t_cid" type="text"></label>
+<label>Empregador: bairro<input id="t_bai" type="text" value="Rural"></label>
+<label>Empregador: município<input id="t_mun" type="text" value="Silves"></label>
+<label>Empregador: UF<input id="t_uf" type="text" value="AM"></label>
+<label>Empregador: CEP<input id="t_cep" type="text" value="69114-000"></label>
+<label>CNAE<input id="t_cnae" type="text" value="4221902"></label>
+<label>CNPJ/CEI tomador/obra<input id="t_tom" type="text" value="90.018.63096/75"></label>
+<label>PIS/PASEP<input id="t_pis" type="text" value=""></label>
+<label>CTPS (nº, série, UF)<input id="t_ctps" type="text" value=""></label>
+<label>Data de nascimento<input id="t_nasc" type="date" value=""></label>
+<label>Nome da mãe<input id="t_mae" type="text" value=""></label>
+<label>Trabalhador: endereço<input id="t_tend" type="text" value=""></label>
+<label>Trabalhador: bairro<input id="t_tbai" type="text" value=""></label>
+<label>Trabalhador: município<input id="t_tmun" type="text" value=""></label>
+<label>Trabalhador: UF<input id="t_tuf" type="text" value=""></label>
+<label>Trabalhador: CEP<input id="t_tcep" type="text" value=""></label>
+<label>Raça/Cor<select id="t_raca"><option>Parda</option><option>Branca</option><option>Preta</option><option>Amarela</option><option>Indígena</option></select></label>
+<label>Remuneração mês anterior (R$, vazio = salário)<input id="t_rma" type="number" value=""></label>
+<label>Sindicato: CNPJ<input id="t_scnpj" type="text" value="52.657.584/0001-76"></label>
+<label>Sindicato: nome<input id="t_snome" type="text" value="Sintracomeplms AM - Sindicato dos trabalhadores na construção"></label>
+</div>
+<button class="btn" id="b_resc">Calcular rescisão</button> <button class="btn" id="b_trct" style="background:var(--ok)">Gerar TRCT</button>
+<div class="res" id="o_resc"></div>
+</section>
+
+<section id="d13">
+<div class="g">
+<label>Salário (R$)<input id="d_sal" type="number" step="0.01"></label>
+<label>Meses trabalhados (avos)<select id="d_av"></select></label>
+<label>Divisor hora<input id="d_div" type="number" value="220"></label>
+<label>% HE 1<input id="d_p1" type="number" value="60"></label>
+<label>% HE 2<input id="d_p2" type="number" value="100"></label>
+<label>Reflexo DSR s/ HE (%)<input id="d_dsr" type="number" step="0.01" value="16.67"></label>
+<label>Dependentes<input id="d_dep" type="number" value="0"></label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input id="d_per" type="checkbox" style="width:auto"> Periculosidade 30%</label>
+</div>
+<h3>Horas extras por mês</h3>
+<div class="g" id="d_rows"></div>
+<button class="btn" id="b_d13">Calcular 13º</button>
+<div class="res" id="o_d13"></div>
+</section>
+
+<section id="he">
+<div class="g">
+<label>Salário (R$)<input id="h_sal" type="number" step="0.01"></label>
+<label>Divisor hora<input id="h_div" type="number" value="220"></label>
+<label>% HE 1<input id="h_p1" type="number" value="60"></label>
+<label>Horas HE 1<input id="h_h1" type="number" step="0.01" value="0"></label>
+<label>% HE 2<input id="h_p2" type="number" value="100"></label>
+<label>Horas HE 2<input id="h_h2" type="number" step="0.01" value="0"></label>
+<label>Dias úteis do mês<input id="h_du" type="number" value="25"></label>
+<label>Domingos e feriados<input id="h_ds" type="number" value="5"></label>
+<label>Dependentes<input id="h_dep" type="number" value="0"></label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input id="h_per" type="checkbox" style="width:auto"> Periculosidade 30%</label>
+</div>
+<button class="btn" id="b_he">Calcular hora extra</button>
+<div class="res" id="o_he"></div>
+</section>
+
+<section id="rea">
+<div class="g">
+<label>Salário atual (R$)<input id="a_sal" type="number" step="0.01"></label>
+<label>Reajuste (%)<input id="a_pct" type="number" step="0.01"></label>
+<label>ou Novo salário (R$)<input id="a_novo" type="number" step="0.01"></label>
+<label>Meses de retroativo<input id="a_ret" type="number" value="0"></label>
+<label>Divisor hora<input id="a_div" type="number" value="220"></label>
+<label>Tipo<select id="a_tipo"><option>Aumento de salário</option><option>Dissídio coletivo</option></select></label>
+<label>Vigência a partir de (data-base)<input id="a_ini" type="month"></label>
+<label>Pago a partir da folha de<input id="a_pg" type="month"></label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input id="a_per" type="checkbox" style="width:auto"> Periculosidade 30%</label>
+<label>Horas extras/mês (HE 1)<input id="a_h1" type="number" step="0.01" value="0"></label>
+<label>% HE 1<input id="a_p1" type="number" value="60"></label>
+<label>Horas extras/mês (HE 2)<input id="a_h2" type="number" step="0.01" value="0"></label>
+<label>% HE 2<input id="a_p2" type="number" value="100"></label>
+</div>
+<button class="btn" id="b_rea">Calcular</button>
+<div class="res" id="o_rea"></div>
+<p class="nt">Retroativo: informando a vigência (data-base) e a folha em que será pago, os meses são calculados sozinhos; sem isso vale o campo "Meses de retroativo". Reflexos: 13º, férias + 1/3 e FGTS 8%. Sem INSS e IRRF.</p>
+</section>
+<section id="pe">
+<div class="g">
+<label>Cliente / colaborador (opcional)<input id="e_nome" type="text"></label>
+<label>Salário base (R$)<input id="e_sal" type="number" step="0.01"></label>
+<label>Percentual (%)<input id="e_pct" type="number" step="0.01" value="30"></label>
+<label>Meses a pagar (retroativo)<input id="e_m" type="number" value="1"></label>
+<label>Divisor hora<input id="e_div" type="number" value="220"></label>
+<label>Horas extras/mês (HE 1)<input id="e_h1" type="number" step="0.01" value="0"></label>
+<label>% HE 1<input id="e_p1" type="number" value="60"></label>
+<label>Horas extras/mês (HE 2)<input id="e_h2" type="number" step="0.01" value="0"></label>
+<label>% HE 2<input id="e_p2" type="number" value="100"></label>
+</div>
+<button class="btn" id="b_pe">Calcular periculosidade</button>
+<div class="res" id="o_pe"></div>
+<p class="nt">Adicional sobre o salário base (CLT art. 193), sem acréscimos de gratificações ou prêmios. Reflexos: horas extras, 13º, férias + 1/3 e FGTS 8%. Valores brutos, sem INSS e IRRF.</p>
+</section>
+<section id="pl">
+<div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn" id="pl_tm" style="margin:0;flex:1">1. Mapa de Rescisão</button><button class="btn" id="pl_tp" style="margin:0;flex:1;background:var(--mu)">2. Ponto / Horas Extras</button></div>
+<div id="pl_pm"><label>Mapa de desmobilização (.xlsx, .xls, .csv): salário, admissão, demissão, tipo e verbas<input id="pl_fm" type="file" multiple accept=".xlsx,.xls,.csv"></label><p class="nt" id="pl_sm">Nenhum arquivo.</p></div>
+<div id="pl_pp" style="display:none"><label>Planilha de ponto (.xlsx, .xls, .csv): horas extras 60% e 100%, faltas e atrasos<input id="pl_fp" type="file" multiple accept=".xlsx,.xls,.csv"></label><p class="nt" id="pl_sp">Nenhum arquivo.</p></div>
+<h3>Colunas encontradas (confira)</h3>
+<div class="g" id="pl_map"></div>
+<div class="g" style="margin-top:10px">
+<label style="flex-direction:row;align-items:center;gap:6px"><input id="pl_per" type="checkbox" style="width:auto" checked> Periculosidade 30% sobre o salário</label>
+<label>Salário padrão (R$) se a planilha não tiver coluna de salário<input id="pl_sal" type="number" step="0.01"></label>
+<label>Aviso prévio<select id="pl_av"><option value="ind">Indenizado</option><option value="trab">Trabalhado</option><option value="desc">Não cumprido (descontar)</option><option value="nao">Não se aplica</option></select></label>
+</div>
+<button class="btn" id="pl_go">Calcular tudo</button> <button class="btn" id="pl_x" style="background:var(--ok)">Baixar planilha de totais</button>
+<div class="res" id="pl_o"></div>
+<p class="nt">Quem tem data de demissão vai para Rescisão. Quem só tem horas extras vai para Hora Extra (usa dias úteis e DSR da aba Hora Extra). Linhas repetidas da mesma pessoa somam horas e faltas. A chave é matrícula (CHAPA), ou nome se não houver. Mapa de desmobilização e planilha de ponto podem ser carregados juntos: o mapa traz salário, datas, tipo, periculosidade e verbas (ajuda de custo, diárias, vale alimentação, prêmio, PLR etc. entram em Outros proventos); o ponto traz horas extras, faltas e atrasos. Um texto "DESCONTO ... R$: 0,00" em Observações entra em Outros descontos. Periculosidade vem do mapa quando há coluna; senão vale a caixa acima.</p>
+</section>
+<div id="trct"></div>
+<p class="nt">Valores estimados com tabelas INSS/IRRF 2026 e CLT. Confira sempre com a convenção coletiva da categoria e com o sistema oficial da folha antes de pagar.</p>
+</main>
+<footer class="ft"><b>Cálculos RH</b> <span>·</span> Desenvolvido por <b>Gonzaga RH</b> <span>·</span> 2026</footer>
+<script>
+const $=id=>document.getElementById(id),N=id=>parseFloat($(id).value)||0;
+const R=v=>(Math.round((v+Number.EPSILON)*100)/100);
+const M=v=>R(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const INSS=[[1621.00,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]];
+const IR=[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[1e12,.275,908.73]];
+function inss(b){let t=0,p=0;for(const[l,a]of INSS){if(b>p)t+=(Math.min(b,l)-p)*a;p=l}return R(t)}
+function irrf(bruto,ins,dep){const base=bruto-ins-dep*189.59;let imp=0;for(const[l,a,d]of IR){if(base<=l){imp=Math.max(0,base*a-d);break}}
+ let red=0;if(bruto<=5000)red=imp;else if(bruto<=7350)red=978.62-0.133145*bruto;return R(Math.max(0,imp-Math.max(0,red)))}
+function tabela(rows,liq){window.LAST={rows,liq};let h='<table>';rows.forEach(r=>{if(r[2]==='h')h+=`<tr><th colspan=2>${r[0]}</th></tr>`;else h+=`<tr><td>${r[0]}</td><td class="v ${r[2]}">${r[2]==='d'?'− ':''}${M(r[1])}</td></tr>`});return h+`<tr class="t"><td>${liq[0]}</td><td class="v">${M(liq[1])}</td></tr></table>`}
+const ad=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const am=(d,n)=>{const x=new Date(d);const dia=x.getDate();x.setMonth(x.getMonth()+n);if(x.getDate()!==dia)x.setDate(0);return x};
+function avos(ini,fim){let n=0,d=new Date(ini);while(am(d,1)<=ad(fim,1)){n++;d=am(d,1)}const rest=Math.round((ad(fim,1)-d)/864e5);if(rest>=15)n++;return Math.min(n,12)}
+const pd=s=>s?new Date(s+'T12:00:00'):null;
+// navegação
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
+// 13º linhas
+const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+for(let i=1;i<=12;i++)$('d_av').innerHTML+=`<option ${i==12?'selected':''}>${i}</option>`;
+MES.forEach((m,i)=>$('d_rows').innerHTML+=`<label>${m}: horas HE 1 / HE 2<span style="display:flex;gap:4px"><input id="d1_${i}" type="number" step="0.01" value="0"><input id="d2_${i}" type="number" step="0.01" value="0"></span></label>`);
+// RESCISÃO
+$('b_resc').onclick=()=>{
+ const sal=N('r_sal')*(1+($('r_per').checked?.3:0)),adm=pd($('r_adm').value),dem=pd($('r_dem').value);
+ if(!sal||!adm||!dem||dem<adm){$('o_resc').innerHTML='<p class="d">Informe salário, admissão e demissão válidas.</p>';return}
+ const tipo=$('r_tipo').value,av=$('r_av').value,dep=N('r_dep'),vh=sal/(N('r_div')||220),dia30=sal/30;
+ const P=[['PROVENTOS',0,'h']],D=[['DESCONTOS',0,'h']];
+ const dias=Math.min(dem.getDate(),30);
+ const saldo=dia30*dias;P.push([`Saldo de salário (${dias} dias)`,saldo,'p']);
+ const he1=N('r_h1')*vh*(1+N('r_p1')/100),he2=N('r_h2')*vh*(1+N('r_p2')/100);
+ if(he1)P.push(['Horas extras 1',he1,'p']);if(he2)P.push(['Horas extras 2',he2,'p']);
+ const op=N('r_op');if(op)P.push(['Outros proventos',op,'p']);
+ let anos=0;while(am(adm,12*(anos+1))<=dem)anos++;
+ let diasAv=Math.min(30+3*anos,90),fim=dem;
+ if(tipo==='sj'&&av==='ind'){P.push([`Aviso prévio indenizado (${diasAv} dias)`,dia30*diasAv,'p']);fim=ad(dem,diasAv)}
+ if(tipo==='ac'&&av==='ind'){P.push([`Aviso prévio indenizado 50% (${diasAv} dias)`,dia30*diasAv/2,'p']);fim=ad(dem,Math.round(diasAv/2))}
+ if(tipo==='pd'&&av==='desc')D.push(['Aviso prévio não cumprido',sal,'d']);
+ const jc=tipo==='jc';
+ let a13=0,v13=0;
+ if(!jc){const ini=new Date(Math.max(adm,new Date(dem.getFullYear(),0,1,12)));a13=avos(ini,dem);v13=sal/12*a13;P.push([`13º proporcional (${a13}/12)`,v13,'p']);
+  if(fim>dem){const ap=fim.getFullYear()===dem.getFullYear()?avos(ini,fim)-a13:avos(new Date(fim.getFullYear(),0,1,12),fim);if(ap>0){const vp=sal/12*ap;v13+=vp;P.push([`13º s/ aviso prévio (${ap}/12)`,vp,'p'])}}}
+ const fv=parseInt($('r_fv').value);
+ if(fv){P.push([`Férias vencidas (${fv} período${fv>1?'s':''})`,sal*fv,'p']);P.push(['1/3 férias vencidas',sal*fv/3,'p'])}
+ let afp=0;
+ if(!jc){let ult=new Date(adm);while(am(ult,12)<=fim)ult=am(ult,12);afp=avos(ult,fim);if(afp){P.push([`Férias proporcionais (${afp}/12)`,sal/12*afp,'p']);P.push(['1/3 férias proporcionais',sal/12*afp/3,'p'])}}
+ const fa=N('r_fa'),at=N('r_at');
+ if(fa)D.push([`Faltas (${fa} dia${fa>1?'s':''})`,dia30*fa,'d']);
+ if(at)D.push([`Atrasos (${at} h)`,at*vh,'d']);
+ const baseM=Math.max(0,saldo+he1+he2+op-dia30*fa-at*vh),iM=inss(baseM),irM=irrf(baseM,iM,dep);
+ D.push(['INSS sobre salário',iM,'d']);if(irM)D.push(['IRRF sobre salário',irM,'d']);
+ if(v13){const i13=inss(v13),r13=irrf(v13,i13,dep);D.push(['INSS sobre 13º',i13,'d']);if(r13)D.push(['IRRF sobre 13º',r13,'d'])}
+ const od=N('r_od');if(od)D.push(['Outros descontos',od,'d']);if(N('r_adv'))D.push(['Adiantamento salarial',N('r_adv'),'d']);if(N('r_tk'))D.push(['Ticket refeição',N('r_tk'),'d']);
+ let multa=0;if(tipo==='sj'||tipo==='ac'){let fg=$('r_fg').value===''?0.08*sal*(Math.max(1,avos(adm,dem)+12*anos)):N('r_fg');multa=fg*(tipo==='sj'?.4:.2);P.push([`Multa FGTS ${tipo==='sj'?'40':'20'}% (sobre ${M(fg)})`,multa,'p'])}
+ const tp=P.slice(1).reduce((s,r)=>s+r[1],0),td=D.slice(1).reduce((s,r)=>s+r[1],0);
+ P.push(['Total proventos',tp,'p']);D.push(['Total descontos',td,'d']);
+ $('o_resc').innerHTML=tabela([...P,...D],['Líquido a receber',tp-td]);
+};
+// 13º
+$('b_d13').onclick=()=>{
+ const sal=N('d_sal')*(1+($('d_per').checked?.3:0)),av=parseInt($('d_av').value),vh=sal/(N('d_div')||220),dep=N('d_dep');
+ if(!sal){$('o_d13').innerHTML='<p class="d">Informe o salário.</p>';return}
+ let soma=0;for(let i=0;i<av;i++)soma+=(N('d1_'+i)*vh*(1+N('d_p1')/100)+N('d2_'+i)*vh*(1+N('d_p2')/100))*(1+N('d_dsr')/100);
+ const media=soma/av,total=(sal+media)/12*av,p1=sal/2*av/12,i=inss(total),ir=irrf(total,i,dep);
+ $('o_d13').innerHTML=tabela([['Salário',sal,'p'],[`Média de HE com reflexo DSR (${av} meses)`,media,'p'],[`13º bruto (${av}/12)`,total,'p'],['1ª parcela (50% do salário, sem descontos)',p1,'p'],['INSS na 2ª parcela',i,'d'],['IRRF na 2ª parcela',ir,'d'],['2ª parcela líquida (bruto − 1ª − descontos)',total-p1-i-ir,'p']],['Total líquido do 13º',total-i-ir]);
+};
+// HORA EXTRA
+$('b_he').onclick=()=>{
+ const sal=N('h_sal')*(1+($('h_per').checked?.3:0));if(!sal){$('o_he').innerHTML='<p class="d">Informe o salário.</p>';return}
+ const vh=sal/(N('h_div')||220),v1=vh*(1+N('h_p1')/100),v2=vh*(1+N('h_p2')/100),t1=v1*N('h_h1'),t2=v2*N('h_h2'),he=t1+t2,du=N('h_du')||1,dsr=he/du*N('h_ds'),b=sal+he+dsr,i=inss(b),ir=irrf(b,i,N('h_dep'));
+ $('o_he').innerHTML=tabela([['Valor da hora normal',vh,'p'],[`Hora extra ${N('h_p1')}%`,v1,'p'],[`Total HE ${N('h_p1')}% (${N('h_h1')} h)`,t1,'p'],[`Hora extra ${N('h_p2')}%`,v2,'p'],[`Total HE ${N('h_p2')}% (${N('h_h2')} h)`,t2,'p'],['Reflexo DSR',dsr,'p'],['Salário + HE + DSR',b,'p'],['INSS',i,'d'],['IRRF',ir,'d']],['Líquido estimado',b-i-ir]);
+};
+// AUMENTO / DISSÍDIO
+$('b_rea').onclick=()=>{
+ const s0=N('a_sal');let nv=N('a_novo');if(!s0){$('o_rea').innerHTML='<p class="d">Informe o salário atual.</p>';return}
+ if(N('a_pct'))nv=s0*(1+N('a_pct')/100);if(!nv){$('o_rea').innerHTML='<p class="d">Informe % ou novo salário.</p>';return}
+ const per=$('a_per').checked,f=1+(per?.3:0),dv=N('a_div')||220,tipo=$('a_tipo').value,pc=(nv-s0)/s0*100,df=(nv-s0)*f;
+ const v0=s0*f/dv,v1=nv*f/dv,dhe=N('a_h1')*(v1-v0)*(1+N('a_p1')/100)+N('a_h2')*(v1-v0)*(1+N('a_p2')/100),mens=df+dhe;
+ let m=N('a_ret');const i=$('a_ini').value,pg=$('a_pg').value;
+ if(i&&pg){const[a1,b1]=i.split('-').map(Number),[c1,d1]=pg.split('-').map(Number);m=Math.max(0,(c1-a1)*12+(d1-b1))}
+ const ret=mens*m,r13=ret/12,rfe=ret/12*4/3,fg=(ret+r13+rfe)*.08,tot=ret+r13+rfe+fg,ano=mens*(12+1+1/3),fga=ano*.08;
+ const rows=[['SALÁRIO',0,'h'],['Salário atual',s0,'p'],['Novo salário',nv,'p'],[`Diferença no salário (${pc.toFixed(2).replace('.',',')}%)`,nv-s0,'p']];
+ if(per)rows.push(['Periculosidade 30% sobre a diferença',(nv-s0)*.3,'p']);
+ rows.push(['Hora normal: antes',v0,'p'],['Hora normal: depois',v1,'p'],['Reflexo nas horas extras (mensal)',dhe,'p'],['Diferença mensal total',mens,'p'],
+  ['IMPACTO ANUAL',0,'h'],['12 meses + 13º + 1/3 de férias',ano,'p'],['FGTS 8% sobre o impacto anual',fga,'p'],['Custo anual extra p/ empresa (sem encargos patronais)',ano+fga,'p'],
+  [`RETROATIVO (${m} ${m==1?'mês':'meses'})`,0,'h'],['Diferenças do período',ret,'p'],['Reflexo no 13º',r13,'p'],['Reflexo em férias + 1/3',rfe,'p'],['FGTS 8% sobre o retroativo',fg,'p']);
+ $('o_rea').innerHTML=`<h3>${esc(tipo)}</h3>`+tabela(rows,['Total do retroativo com reflexos',tot]);
+};
+// TRCT
+const DCSS='.doc{background:#fff;color:#000;font:11px Arial,sans-serif;padding:10px}.doc h2{text-align:center;margin:0 0 6px;font-size:14px}.doc table{width:100%;border-collapse:collapse;margin-bottom:6px}.doc td,.doc th{border:1px solid #444;padding:3px 5px;text-align:left;vertical-align:top}.doc th{background:#d9d9d9;text-align:center}.doc small{display:block;color:#444;font-size:9px}.doc .r{text-align:right;white-space:nowrap}.doc .pg{page-break-after:always;margin-bottom:24px}.doc .sg{display:flex;gap:16px;margin-top:34px}.doc .sg div{flex:1;border-top:1px solid #000;text-align:center;padding-top:3px;font-size:10px}.doc p{margin:5px 0}';
+document.head.insertAdjacentHTML('beforeend','<style>'+DCSS+'@media print{.np{display:none}body.pt main>*:not(#trct),body.pt header{display:none!important}}</style>');
+const fd=s=>s?s.split('-').reverse().join('/'):'';
+const pdfOut=async(root,fn)=>{
+ if(!window.jspdf){alert('Biblioteca de PDF não carregou. Verifique a conexão.');return}
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,m=10;
+ [...root.querySelectorAll('.pg')].forEach((pg,i)=>{if(i)doc.addPage();let y=12;
+  [...pg.children].forEach(el=>{const tg=el.tagName;
+   if(tg==='H2'){doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(el.textContent,W/2,y,{align:'center'});y+=6}
+   else if(tg==='TABLE'){doc.autoTable({html:el,startY:y,margin:{left:m,right:m},theme:'grid',columnStyles:[...el.rows].some(r=>r.cells.length===6)?{1:{cellWidth:24},3:{cellWidth:24},5:{cellWidth:24}}:{},styles:{font:'helvetica',fontSize:7,cellPadding:1.2,textColor:0,lineColor:[70,70,70],lineWidth:.15,valign:'top'},
+    didParseCell:d=>{const r=d.cell.raw;if(!r||!r.tagName)return;
+     if(r.tagName==='TH'){d.cell.styles.fillColor=[217,217,217];d.cell.styles.fontStyle='bold';d.cell.styles.halign='center'}
+     else if(r.classList.contains('r'))d.cell.styles.halign='right';
+     const sm=r.querySelector('small');if(sm){const lab=sm.textContent;d.cell.text=[lab,r.textContent.slice(lab.length).trim()]}
+     if(r.querySelector('b'))d.cell.styles.fontStyle='bold'}});y=doc.lastAutoTable.finalY+2}
+   else if(tg==='P'){if(y>275){doc.addPage();y=12}doc.setFont('helvetica','normal');doc.setFontSize(8);const L=doc.splitTextToSize(el.textContent,W-2*m);doc.text(L,m,y);y+=L.length*3.4+1.5}
+   else if(el.classList.contains('sg')){if(y>260){doc.addPage();y=12}y+=10;const ds=[...el.children],cw=(W-2*m)/ds.length;
+    ds.forEach((d,k)=>{const x=m+k*cw;doc.setLineWidth(.2);doc.line(x+2,y,x+cw-2,y);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.text(doc.splitTextToSize(d.textContent,cw-6),x+cw/2,y+3,{align:'center'})});y+=14}
+  })});
+ const blob=doc.output('blob');let ok=false;
+ try{const d=typeof claude!=='undefined'?await claude.use('downloads'):null;if(d){await d.save({filename:fn,data:blob});ok=true}}catch(e){}
+ if(!ok)doc.save(fn)};
+const hm=h=>{const t=Math.round(h*60);return String(Math.floor(t/60)).padStart(3,'0')+':'+String(t%60).padStart(2,'0')};
+const makeTRCT=()=>{
+ window.LAST=null;$('b_resc').click();const L=window.LAST;if(!L)return;
+ const v=id=>$(id).value,c=(n,l,x,s)=>`<td${s?` colspan=${s}`:''}><small>${n} ${l}</small>${esc(x)}</td>`;
+ const pf=$('r_per').checked?.3:0,sb=N('r_sal'),pr={},dd={};let multa=0,fal=0,dias='',n13='',nF='',nA='';
+ const add=(k,x)=>pr[k]=(pr[k]||0)+x,sub=(k,x)=>dd[k]=(dd[k]||0)+x;
+ L.rows.forEach(([lb,val,t])=>{if(t==='h'||/^Total/.test(lb))return;const m=lb.match(/\((\d+)/),n=m?m[1]:'';
+  if(t==='p'){
+   if(/^Saldo/.test(lb)){dias=n;add('50',val)}else if(/^Horas extras 1/.test(lb))add('56.1',val);else if(/^Horas extras 2/.test(lb))add('56.2',val);
+   else if(/^Outros prov/.test(lb))add('95.1',val);else if(/^Aviso/.test(lb)){add('69',val);nA=n}else if(/^13º s\/ aviso/.test(lb))add('70',val);else if(/^13º/.test(lb)){add('63',val);n13=n}
+   else if(/^Férias vencidas/.test(lb))add('66.1',val);else if(/^1\/3/.test(lb))add('68',val);else if(/^Férias prop/.test(lb)){add('65',val);nF=n}else if(/^Multa/.test(lb))multa=val;
+  }else{
+   if(/^Faltas/.test(lb))fal+=val;else if(/^Atrasos/.test(lb))sub('115.1',val);else if(/^INSS sobre sal/.test(lb))sub('112.1',val);else if(/^IRRF sobre sal/.test(lb))sub('114.1',val)
+   else if(/^INSS sobre 13/.test(lb))sub('112.2',val);else if(/^IRRF sobre 13/.test(lb))sub('114.2',val);else if(/^Outros desc/.test(lb))sub('115.2',val)
+   else if(/^Adiantamento/.test(lb))sub('101',val);else if(/^Ticket/.test(lb))sub('116',val);else if(/^Aviso/.test(lb))sub('103',val)}});
+ const net=(pr['50']||0)-fal;pr['50']=net/(1+pf);if(pf)pr['54']=net-pr['50'];
+ const LB={'50':`Saldo de ${dias}/dias Salário (líquido de ${N('r_fa')}/faltas e DSR)`,'56.1':`Horas Extras ${hm(N('r_h1'))} horas a ${N('r_p1')}%`,'56.2':`Horas Extras ${hm(N('r_h2'))} horas a ${N('r_p2')}%`,'63':`13º Salário Proporcional ${n13}/12 avos`,'65':`Férias Proporcionais ${nF}/12 avos`,'69':`Aviso Prévio Indenizado ${nA}/dias`,'66.1':'Férias Venc. Per. Aquis.'};
+ const PL=[['50','Saldo de Salário'],['51','Comissões'],['52','Gratificação'],['53','Adicional de Insalubridade %'],['54','Adic. de Periculosidade %'],['55','Adicional Noturno horas %'],['56.1','Horas Extras'],['56.2','Horas Extras'],['57','Gorjetas'],['58','Descanso Semanal Remunerado (DSR)'],['59','Reflexo do DSR sobre Salário Variável'],['60','Multa Art. 477, § 8º/CLT'],['62','Salário-Família'],['63','13º Salário Proporcional'],['64.1','13º Salário Exercício'],['65','Férias Proporcionais'],['66.1','Férias Venc. Per. Aquis.'],['68','Terço Constitucional de Férias'],['69','Aviso Prévio Indenizado'],['70','Décimo-Terceiro Salário (Aviso-Prévio Indenizado)'],['71','Férias (Aviso-Prévio Indenizado)'],['95.1','OUTROS PROVENTOS'],['99','Ajuste do saldo devedor']];
+ const DL=[['100','Pensão Alimentícia'],['101','Adiantamento Salarial'],['102','Adiantamento de 13º Salário'],['103','Aviso Prévio Indenizado dias'],['112.1','Previdência Social'],['112.2','Previdência Social – 13º Salário'],['114.1','IRRF'],['114.2','IRRF sobre 13º Salário'],['115.1','ATRASOS'],['115.2','OUTROS DESCONTOS'],['116','Ticket Refeição']];
+ const grid=(A,o)=>{let h='';for(let i=0;i<A.length;i+=3){h+='<tr>'+[0,1,2].map(j=>{const a=A[i+j];return a?`<td>${a[0]} ${esc(LB[a[0]]||a[1])}</td><td class="r">${M(o[a[0]]||0)}</td>`:'<td></td><td></td>'}).join('')+'</tr>'}return h};
+ const tp=Object.values(pr).reduce((a,b)=>a+b,0),td=Object.values(dd).reduce((a,b)=>a+b,0),liq=tp-td,nome=v('t_nome');
+ const adm=pd(v('r_adm')),dem=pd(v('r_dem')),hom=am(adm,12)<=dem,rma=v('t_rma')?+v('t_rma'):sb*(1+pf),tipo=$('r_tipo').selectedOptions[0].text;
+ const emp=`<table><tr><th colspan=4>IDENTIFICAÇÃO DO EMPREGADOR</th></tr><tr>${c('01','CNPJ/CEI',v('t_cnpj'))}${c('02','Razão Social/Nome',v('t_emp'),3)}</tr><tr>${c('03','Endereço (logradouro, nº, andar, apartamento)',v('t_end'),3)}${c('04','Bairro',v('t_bai'))}</tr><tr>${c('05','Município',v('t_mun'))}${c('06','UF',v('t_uf'))}${c('07','CEP',v('t_cep'))}${c('08','CNAE',v('t_cnae'))}</tr><tr>${c('09','CNPJ/CEI Tomador/Obra',v('t_tom'),4)}</tr></table>`;
+ const trb=`<table><tr><th colspan=6>IDENTIFICAÇÃO DO TRABALHADOR</th></tr><tr>${c('10','PIS/PASEP',v('t_pis'))}${c('11','Nome',nome,3)}${c('11.1','Raça/Cor',v('t_raca'),2)}</tr><tr>${c('12','Endereço (logradouro, nº, andar, apartamento)',v('t_tend'),3)}${c('13','Bairro',v('t_tbai'),3)}</tr><tr>${c('14','Município',v('t_tmun'),2)}${c('15','UF',v('t_tuf'))}${c('16','CEP',v('t_tcep'),2)}${c('17','CTPS (nº, série, UF)',v('t_ctps'))}</tr><tr>${c('18','CPF',v('t_cpf'),2)}${c('19','Data de Nascimento',fd(v('t_nasc')),2)}${c('20','Nome da Mãe',v('t_mae'),2)}</tr></table>`;
+ const ctr=`<table><tr><th colspan=4>DADOS DO CONTRATO</th></tr><tr>${c('21','Tipo de Contrato','1. Contrato de trabalho por prazo indeterminado')}${c('22','Causa do afastamento',tipo)}${c('23','Remuneração Mês Ant.',M(rma))}${c('24','Data de Admissão',fd(v('r_adm')))}</tr><tr>${c('25','Data do Aviso Prévio',fd(v('r_dem')))}${c('26','Data de Afastamento',fd(v('r_dem')))}${c('27','Cód. Afastamento','SJ2')}${c('28/29','Pensão Alim. (%) TRCT / FGTS','0,00 / 0,00')}</tr><tr>${c('30','Categoria do Trabalhador','01. Empregado')}${c('31','Código Sindical','')}${c('32','CNPJ e Nome da Entidade Sindical Laboral',v('t_scnpj')+' '+v('t_snome'),2)}</tr></table>`;
+ const pg1=`<div class="pg"><h2>TERMO DE RESCISÃO DO CONTRATO DE TRABALHO</h2>${emp}${trb}${ctr}<table><tr><th colspan=6>VERBAS RESCISÓRIAS — DISCRIMINAÇÃO DAS VERBAS RESCISÓRIAS</th></tr><tr><th>Rubrica</th><th>Valor</th><th>Rubrica</th><th>Valor</th><th>Rubrica</th><th>Valor</th></tr>${grid(PL,pr)}<tr><td colspan=5><b>TOTAL BRUTO</b></td><td class="r"><b>${M(tp)}</b></td></tr></table><table><tr><th colspan=6>DEDUÇÕES</th></tr><tr><th>Desconto</th><th>Valor</th><th>Desconto</th><th>Valor</th><th>Desconto</th><th>Valor</th></tr>${grid(DL,dd)}<tr><td colspan=5><b>TOTAL DEDUÇÕES</b></td><td class="r"><b>${M(td)}</b></td></tr><tr><td colspan=5><b>VALOR LÍQUIDO</b></td><td class="r"><b>${M(liq)}</b></td></tr></table></div>`;
+ const resumo=`<table><tr><th colspan=4>EMPREGADOR</th></tr><tr>${c('01','CNPJ/CEI',v('t_cnpj'))}${c('02','Razão Social/Nome',v('t_emp'),3)}</tr><tr><th colspan=4>TRABALHADOR</th></tr><tr>${c('10','PIS/PASEP',v('t_pis'))}${c('11','Nome',nome,3)}</tr><tr>${c('17','CTPS (Nº, Série, UF)',v('t_ctps'))}${c('18','CPF',v('t_cpf'))}${c('19','Data de Nascimento',fd(v('t_nasc')))}${c('20','Nome da Mãe',v('t_mae'))}</tr><tr><th colspan=4>CONTRATO</th></tr><tr>${c('24','Data de Admissão',fd(v('r_adm')))}${c('26','Data de Afastamento',fd(v('r_dem')))}${c('27','Cód. Afast.','SJ2')}${c('25','Data do Aviso Prévio',fd(v('r_dem')))}</tr><tr>${c('22','Causa do afastamento',tipo,2)}${c('30','Categoria do Trabalhador','01. Empregado')}${c('29','Pensão Alimentícia (%) FGTS','0,00')}</tr><tr>${c('31','Código Sindical','')}${c('32','CNPJ e Nome da Entidade Sindical Laboral',v('t_scnpj')+' '+v('t_snome'),3)}</tr></table>`;
+ const dt='<p>____________________/____, ____ de _______________________ de _______.</p>';
+ const txt=hom?`<p>Foi prestada, gratuitamente, assistência na rescisão do contrato de trabalho, nos termos do artigo nº 477, §1º, da Consolidação das Leis do Trabalho (CLT), sendo comprovado neste ato o efetivo pagamento das verbas rescisórias especificadas no corpo do TRCT, no valor líquido de <b>${M(liq)}</b>, o qual, devidamente rubricado pelas partes, é parte integrante do presente Termo de Homologação.</p><p>As partes assistidas no presente ato de rescisão contratual foram identificadas como legítimas conforme previsto na Instrução Normativa/SRT nº 15/2010. Fica ressalvado o direito de o trabalhador pleitear judicialmente os direitos informados no campo 155, abaixo.</p>`:`<p>Foi realizada a rescisão do contrato de trabalho do trabalhador acima qualificado, nos termos do artigo nº 477 da Consolidação das Leis do Trabalho (CLT). A assistência à rescisão prevista no § 1º do art. nº 477 da CLT não é devida, tendo em vista a duração do contrato de trabalho não ser superior a um ano de serviço e não existir previsão de assistência à rescisão contratual em Acordo ou Convenção Coletiva de Trabalho da categoria a qual pertence o trabalhador.</p><p>No dia ____/____/________ foi realizado, nos termos do art. 23 da Instrução Normativa/SRT nº 15/2010, o efetivo pagamento das verbas rescisórias especificadas no corpo do TRCT, no valor líquido de <b>${M(liq)}</b>, o qual, devidamente rubricado pelas partes, é parte integrante do presente Termo de Quitação.</p>`;
+ const cx=multa?`Multa rescisória do FGTS (40%) de ${M(multa)}, a ser recolhida via GRRF; não compõe o valor líquido acima.`:'';
+ const pg2=`<div class="pg"><h2>${hom?'TERMO DE HOMOLOGAÇÃO':'TERMO DE QUITAÇÃO'} DE RESCISÃO DO CONTRATO DE TRABALHO</h2>${resumo}${txt}${dt}<div class="sg"><div>150 Assinatura do Empregador ou Preposto</div><div>151 Assinatura do Trabalhador</div><div>152 Assinatura do Responsável Legal do Trabalhador</div></div>${hom?'<div class="sg"><div>153 Carimbo e Assinatura do Assistente</div><div>154 Nome do Órgão Homologador</div></div><p><b>155 Ressalvas:</b> ______________________________</p>':''}<p><b>156 Informações à CAIXA:</b> ${esc(cx)}</p><p><b>A ASSISTÊNCIA NO ATO DE RESCISÃO CONTRATUAL É GRATUITA.</b> Pode o trabalhador iniciar ação judicial quanto aos créditos resultantes das relações de trabalho até o limite de dois anos após a extinção do contrato de trabalho (Inc. XXIX, Art. 7º da Constituição Federal/1988).</p></div>`;
+ const body=pg1+pg2;
+ return {body,nome}};
+$('b_trct').onclick=()=>{const T0=makeTRCT();if(!T0)return;const {body,nome}=T0;
+ $('trct').innerHTML=`<div class="doc"><div class="np" style="margin-bottom:10px"><button class="btn" id="t_pdf">Baixar PDF</button> <button class="btn" id="t_dl" style="background:var(--mu)">Baixar HTML</button> <button class="btn" id="t_x" style="background:var(--no)">Fechar</button></div>${body}</div>`;
+ document.body.classList.add('pt');$('trct').scrollIntoView();
+ $('t_x').onclick=()=>{$('trct').innerHTML='';document.body.classList.remove('pt')};
+ $('t_pdf').onclick=()=>pdfOut(document.querySelector('#trct .doc'),'TRCT_'+(nome||'rescisao').replace(/[^\w\-]+/g,'_')+'.pdf');
+ $('t_dl').onclick=async()=>{const d=typeof claude!=='undefined'?await claude.use('downloads'):null;if(!d)return;
+  try{await d.save({filename:'TRCT_'+(nome||'rescisao').replace(/[^\w\-]+/g,'_')+'.html',data:`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>TRCT</title><style>${DCSS}</style></head><body class="doc">${body}</body></html>`})}catch(x){}};
+};
+// PERICULOSIDADE
+$('b_pe').onclick=()=>{
+ const s=N('e_sal'),pc=N('e_pct')/100,m=N('e_m')||1,dv=N('e_div')||220;if(!s){$('o_pe').innerHTML='<p class="d">Informe o salário base.</p>';return}
+ const ad=s*pc,v0=s/dv,v1=(s+ad)/dv,dh=N('e_h1')*(v1-v0)*(1+N('e_p1')/100)+N('e_h2')*(v1-v0)*(1+N('e_p2')/100);
+ const mens=ad+dh,r13=mens/12,rfe=mens/12*4/3,fg=(mens+r13+rfe)*.08,mt=mens+r13+rfe+fg;
+ const nome=$('e_nome').value.trim();
+ $('o_pe').innerHTML=(nome?`<h3>${esc(nome)}</h3>`:'')+tabela([['Adicional de periculosidade (mensal)',ad,'p'],['Salário base + adicional',s+ad,'p'],['Valor da hora: antes',v0,'p'],['Valor da hora: depois',v1,'p'],['Reflexo nas horas extras (mensal)',dh,'p'],['Total mensal do adicional',mens,'p'],['Reflexo no 13º (1/12)',r13,'p'],['Reflexo em férias + 1/3',rfe,'p'],['FGTS 8% sobre os valores',fg,'p'],['Custo por mês com reflexos',mt,'p']],[`Total em ${m} ${m>1?'meses':'mês'}`,mt*m]);
+};
+// PLANILHA
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nz=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const FLD={nome:['Nome','nome|colaborador|funcion'],mat:['Matrícula','matr|chapa'],sal:['Salário base','salar|^sal'],adm:['Admissão','admiss'],dem:['Demissão','demiss|desligam|rescis'],tipo:['Tipo/Motivo','motivo|tipo|causa'],h1:['Horas HE 1 (60%)','(he|extra).*60|60.*(he|extra)'],h2:['Horas HE 2 (100%)','(he|extra).*100|100.*(he|extra)'],fa:['Faltas (dias)','^falta'],at:['Atrasos (h)','^atras'],op:['Outros proventos','provento'],fg:['Saldo FGTS','fgts'],fv:['Férias vencidas (períodos)','vencid'],dep:['Dependentes','depend'],cpf:['CPF','^cpf'],pis:['PIS/PASEP','^pis'],nasc:['Nascimento','nascim'],obs:['Observações (desconto)','^observa']};
+let TB=[],HD=[],RES=[],HEL=[];
+const S=(id,v)=>{$(id).value=v};
+function dt(v){if(v===''||v==null)return'';if(typeof v==='number'&&v>20000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);const m=String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m)return `${m[3].length==2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return /^\d{4}-\d\d-\d\d/.test(v)?String(v).slice(0,10):''}
+function nu(v){if(typeof v==='number')return v;v=String(v).replace(/[R$\s]/g,'');const h=v.match(/^(\d+):(\d\d)$/);if(h)return +h[1]+h[2]/60;return v.includes(',')?parseFloat(v.replace(/\./g,'').replace(',','.'))||0:parseFloat(v)||0}
+const tp=s=>{s=nz(s||'');if(/justa/.test(s)&&!/sem/.test(s))return'jc';if(/pedido/.test(s))return'pd';if(/acordo|484/.test(s))return'ac';if(/termin|prazo|experi/.test(s))return'tc';return'sj'};
+const OPRX=/ajuda de custo|diaria|vale alimenta|premio|adicional extra|plr|reembolso de viag|folga indeniz/,PERX=/periculos|peri prop/;
+const TN={sj:'Sem justa causa',pd:'Pedido',jc:'Justa causa',ac:'Acordo',tc:'Término contrato'};
+const SRC={m:[],p:[]};
+const ld=async(kind,files)=>{TB=[];HD=[];const NEW=[];
+ for(const f of files){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+  for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true});
+   const hi=a.findIndex(r=>r.filter(c=>String(c).trim()!=='').length>=3);if(hi<0)continue;
+   const h=a[hi].map(c=>String(c).trim()),rows=a.slice(hi+1).filter(r=>r.some(c=>c!==''));if(!rows.length)continue;
+   if(h.some(x=>/matr|chapa|nome|colaborador|funcion/.test(nz(x))))NEW.push({h,rows})}}
+ SRC[kind]=NEW;TB=[...SRC.m,...SRC.p];TB.forEach(t=>t.h.forEach(x=>x&&!HD.includes(x)&&HD.push(x)));
+ $('pl_map').innerHTML=Object.entries(FLD).map(([k,[l,rx]])=>{const g=HD.find(x=>new RegExp(rx).test(nz(x)));return `<label>${l}<select data-k="${k}"><option value="">—</option>${HD.map(x=>`<option ${x===g?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`}).join('')};
+const st=(id,kind,files)=>$(id).textContent=[...files].map(f=>f.name).join(', ')+' — '+SRC[kind].reduce((n,t)=>n+t.rows.length,0)+' linhas lidas';
+$('pl_fm').onchange=async e=>{await ld('m',e.target.files);st('pl_sm','m',e.target.files)};
+$('pl_fp').onchange=async e=>{await ld('p',e.target.files);st('pl_sp','p',e.target.files)};
+$('pl_tm').onclick=()=>{$('pl_pm').style.display='';$('pl_pp').style.display='none';$('pl_tm').style.background='';$('pl_tp').style.background='var(--mu)'};
+$('pl_tp').onclick=()=>{$('pl_pp').style.display='';$('pl_pm').style.display='none';$('pl_tp').style.background='';$('pl_tm').style.background='var(--mu)'};
+const T=(h,rows,tot)=>{const c=x=>typeof x==='number'?`<td class="v">${M(x)}</td>`:`<td>${esc(x)}</td>`;return `<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c).join('')}</tr>`).join('')}<tr class="t">${tot.map(c).join('')}</tr></table>`};
+$('pl_go').onclick=()=>{
+ const map={};$('pl_map').querySelectorAll('select').forEach(s=>map[s.dataset.k]=s.value);
+ if(!TB.length){$('pl_o').innerHTML='<p class="d">Escolha uma planilha primeiro.</p>';return}
+ const rec={};
+ TB.forEach((t,ti)=>{const ix={};for(const k in map)ix[k]=map[k]===''?-1:(t.h.includes(map[k])?t.h.indexOf(map[k]):t.h.findIndex(x=>new RegExp(FLD[k][1]).test(nz(x))));const opI=[],peI=[];t.h.forEach((x,i)=>{if(OPRX.test(nz(x)))opI.push(i);if(PERX.test(nz(x)))peI.push(i)});
+  t.rows.forEach(r=>{const g=k=>ix[k]>=0?r[ix[k]]:'';const key=nz(g('mat')||g('nome'));if(!key||/^total/.test(key)||/total/.test(nz(g('nome'))))return;
+   const o=rec[key]=rec[key]||{src:{}};
+   for(const k in ix){if(ix[k]<0)continue;const v=g(k);if(String(v).trim()==='')continue;
+    if(['h1','h2','fa','at','op'].includes(k)){if(o.src[k]!==undefined&&o.src[k]!==ti)continue;o.src[k]=ti;o[k]=(o[k]||0)+nu(v)}else if(o[k]===undefined)o[k]=v}
+   const xo=opI.reduce((q,i)=>q+nu(r[i]||0),0);if(xo&&(o.src.op===undefined||o.src.op===ti)){o.src.op=ti;o.op=(o.op||0)+xo}
+   if(peI.reduce((q,i)=>q+nu(r[i]||0),0))o.per=1;
+   const ob=ix.obs>=0?String(r[ix.obs]||''):'',mm=ob.match(/desconto[^]*?R\$:?\s*([\d.]+,\d\d)/i);if(mm&&o.od===undefined)o.od=nu(mm[1])})});
+ RES=[];HEL=[];const per=$('pl_per').checked,av=$('pl_av').value;let bad=0;
+ $('r_per').checked=per;$('h_per').checked=per;const HASPER=TB.some(t=>t.h.some(x=>PERX.test(nz(x))));
+ for(const k in rec){const o=rec[k],sal=nu(o.sal||0)||N('pl_sal');if(!sal){bad++;continue}
+  const b={nome:o.nome||k,mat:o.mat||''};window.LAST=null;const pp=HASPER?!!o.per:per;
+  if(dt(o.dem)&&dt(o.adm)){
+   const fill=()=>{$('r_per').checked=pp;$('h_per').checked=pp;S('r_sal',sal);S('r_adm',dt(o.adm));S('r_dem',dt(o.dem));S('r_tipo',tp(o.tipo));S('r_av',av);S('r_h1',o.h1||0);S('r_h2',o.h2||0);S('r_fa',o.fa||0);S('r_at',o.at||0);S('r_op',o.op||0);S('r_od',0);S('r_adv',0);S('r_tk',0);S('r_fg',o.fg===undefined?'':nu(o.fg));S('r_fv',Math.min(2,Math.round(nu(o.fv||0))));S('r_dep',nu(o.dep||0));S('r_od',o.od||0)};fill();
+   $('b_resc').click();const L=window.LAST;if(!L){bad++;continue}
+   const v={};let tpv=0,tdv=0;L.rows.forEach(r=>{if(r[2]==='h')return;const lab=r[0].replace(/\s*\(.*$/,'').replace(/ \d+%/,'');if(lab==='Total proventos'){tpv=r[1];return}if(lab==='Total descontos'){tdv=r[1];return}const kk=(r[2]==='d'?'(-) ':'')+lab;v[kk]=(v[kk]||0)+r[1]});
+   RES.push({...b,tipo:TN[tp(o.tipo)],v,tp:tpv,td:tdv,liq:L.liq[1],fill,ex:{cpf:o.cpf?String(o.cpf).padStart(11,'0'):'',pis:o.pis||'',nasc:dt(o.nasc),od:o.od||0}});
+  }else if(o.h1||o.h2){
+   $('h_per').checked=pp;S('h_sal',sal);S('h_h1',o.h1||0);S('h_h2',o.h2||0);S('h_dep',nu(o.dep||0));$('b_he').click();const L=window.LAST;if(!L){bad++;continue}
+   let he=0,dsr=0,br=0;L.rows.forEach(r=>{if(/^Total HE/.test(r[0]))he+=r[1];if(r[0]==='Reflexo DSR')dsr=r[1];if(r[0]==='Salário + HE + DSR')br=r[1]});
+   HEL.push({...b,he,dsr,br,liq:L.liq[1]});
+  }else bad++}
+ const sm=(a,f)=>a.reduce((s,x)=>s+x[f],0);let h='';
+ if(RES.length)h+='<h3>Rescisões</h3>'+T(['Matrícula','Nome','Tipo','Proventos','Descontos','Líquido'],RES.map(r=>[r.mat,r.nome,r.tipo,r.tp,r.td,r.liq]),['',`Total (${RES.length})`,'',sm(RES,'tp'),sm(RES,'td'),sm(RES,'liq')]);
+ if(HEL.length)h+='<h3>Horas extras</h3>'+T(['Matrícula','Nome','HE','DSR','Bruto','Líquido'],HEL.map(r=>[r.mat,r.nome,r.he,r.dsr,r.br,r.liq]),['',`Total (${HEL.length})`,sm(HEL,'he'),sm(HEL,'dsr'),sm(HEL,'br'),sm(HEL,'liq')]);
+ if(bad)h+=`<p class="nt">${bad} linha(s) ignorada(s) por falta de salário, datas ou horas. Confira o mapeamento das colunas.</p>`;
+ if(RES.length)h+='<h3>TRCT</h3><select id="pl_ts" style="max-width:340px">'+RES.map((r,i)=>`<option value="${i}">${esc(r.nome)}</option>`).join('')+'</select> <button class="btn" id="pl_tb" style="background:var(--ok)">Gerar TRCT</button> <button class="btn" id="pl_ta">PDF de todas (lote)</button>';
+ $('pl_o').innerHTML=h||'<p class="d">Nada calculado. Confira o mapeamento das colunas.</p>';
+ if($('pl_tb'))$('pl_tb').onclick=()=>{const r=RES[+$('pl_ts').value];r.fill();S('t_nome',r.nome);S('t_cpf',r.ex.cpf);S('t_pis',r.ex.pis);S('t_nasc',r.ex.nasc);S('t_mat',r.mat);$('b_trct').click()};
+ if($('pl_ta'))$('pl_ta').onclick=async()=>{const box=document.createElement('div');for(const r of RES){r.fill();S('t_nome',r.nome);S('t_cpf',r.ex.cpf);S('t_pis',r.ex.pis);S('t_nasc',r.ex.nasc);S('t_mat',r.mat);const T0=makeTRCT();if(T0)box.insertAdjacentHTML('beforeend',T0.body)}await pdfOut(box,'TRCT_lote.pdf')}};
+$('pl_x').onclick=async()=>{
+ if(!RES.length&&!HEL.length){$('pl_o').innerHTML='<p class="d">Calcule primeiro.</p>';return}
+ const d=typeof claude!=='undefined'?await claude.use('downloads'):null;
+ if(!d){$('pl_o').insertAdjacentHTML('afterbegin','<p class="d">Download indisponível nesta visualização.</p>');return}
+ const cols=[...new Set(RES.flatMap(r=>Object.keys(r.v)))],sm=(a,f)=>R(a.reduce((s,x)=>s+x[f],0));
+ const s1=RES.map(r=>({Matrícula:r.mat,Nome:r.nome,Tipo:r.tipo,...Object.fromEntries(cols.map(c=>[c,R(r.v[c]||0)])),'Total proventos':R(r.tp),'Total descontos':R(r.td),Líquido:R(r.liq)}));
+ if(s1.length)s1.push({Nome:'TOTAL',...Object.fromEntries(cols.map(c=>[c,sm(RES.map(r=>({x:r.v[c]||0})),'x')])),'Total proventos':sm(RES,'tp'),'Total descontos':sm(RES,'td'),Líquido:sm(RES,'liq')});
+ const s2=HEL.map(r=>({Matrícula:r.mat,Nome:r.nome,'Horas extras':R(r.he),DSR:R(r.dsr),Bruto:R(r.br),Líquido:R(r.liq)}));
+ if(s2.length)s2.push({Nome:'TOTAL','Horas extras':sm(HEL,'he'),DSR:sm(HEL,'dsr'),Bruto:sm(HEL,'br'),Líquido:sm(HEL,'liq')});
+ const s3=[{Item:'Rescisões (quantidade)',Valor:RES.length},{Item:'Rescisões: proventos',Valor:sm(RES,'tp')},{Item:'Rescisões: descontos',Valor:sm(RES,'td')},{Item:'Rescisões: líquido',Valor:sm(RES,'liq')},{Item:'Horas extras (quantidade)',Valor:HEL.length},{Item:'Horas extras: total HE',Valor:sm(HEL,'he')},{Item:'Horas extras: DSR',Valor:sm(HEL,'dsr')},{Item:'Horas extras: líquido',Valor:sm(HEL,'liq')},{Item:'TOTAL GERAL LÍQUIDO',Valor:R(sm(RES,'liq')+sm(HEL,'liq'))}];
+ const wb=XLSX.utils.book_new();[['Rescisões',s1],['Horas Extras',s2],['Totais',s3]].forEach(([n,s])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(s.length?s:[{Aviso:'sem dados'}]),n));
+ try{await d.save({filename:'Totais_RH.xlsx',data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])})}catch(e){}};
+</script>
+</body>
+</html>
